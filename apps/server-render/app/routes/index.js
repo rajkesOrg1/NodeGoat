@@ -80,7 +80,22 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security fix: Validate page parameter to prevent path traversal attacks (CWE-22)
+        // Allow only alphanumeric characters, hyphens, and underscores
+        const validPagePattern = /^[a-zA-Z0-9_-]+$/;
+        
+        if (!page || !validPagePattern.test(page)) {
+            // Reject invalid input that could contain path traversal characters
+            return res.status(400).send("Invalid page parameter");
+        }
+        
+        // Additional check to prevent path traversal sequences
+        if (page.includes("..") || page.includes("/") || page.includes("\\")) {
+            return res.status(400).send("Invalid page parameter");
+        }
+        
         return res.render(`tutorial/${page}`);
     });
 
