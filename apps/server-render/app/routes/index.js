@@ -7,6 +7,7 @@ const MemosHandler = require("./memos");
 const ResearchHandler = require("./research");
 
 const ErrorHandler = require("./error").errorHandler;
+const path = require("path");
 
 const index = (app, db) => {
 
@@ -80,7 +81,27 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security fix: Validate page parameter to prevent path traversal attacks
+        // Allow list approach: only allow alphanumeric characters and hyphens
+        const pagePattern = /^[a-zA-Z0-9\-]+$/;
+        
+        if (!pagePattern.test(page)) {
+            // Reject requests with invalid characters
+            return res.status(400).send("Invalid page parameter");
+        }
+        
+        // Additional security: Verify the resolved path stays within tutorial directory
+        const tutorialDir = path.join(__dirname, '../views/tutorial');
+        const requestedPath = path.join(__dirname, '../views/tutorial', page);
+        const normalizedPath = path.normalize(requestedPath);
+        
+        // Ensure the normalized path is still within the tutorial directory
+        if (!normalizedPath.startsWith(tutorialDir)) {
+            return res.status(400).send("Invalid page parameter");
+        }
+        
         return res.render(`tutorial/${page}`);
     });
 
