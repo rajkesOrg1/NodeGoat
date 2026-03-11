@@ -77,10 +77,22 @@ const index = (app, db) => {
         return res.render("tutorial/a1");
     });
 
+    // Allowlist of valid tutorial pages to prevent path traversal attacks
+    const ALLOWED_TUTORIAL_PAGES = [
+        'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10'
+    ];
+
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security Fix: Validate page parameter against allowlist to prevent path traversal
+        // Only allow alphanumeric characters and check against whitelist
+        if (!page || !/^[a-zA-Z0-9]+$/.test(page) || !ALLOWED_TUTORIAL_PAGES.includes(page)) {
+            return res.status(404).send('Tutorial page not found');
+        }
+        
         return res.render(`tutorial/${page}`);
     });
 
