@@ -7,6 +7,7 @@ const MemosHandler = require("./memos");
 const ResearchHandler = require("./research");
 
 const ErrorHandler = require("./error").errorHandler;
+const path = require("path");
 
 const index = (app, db) => {
 
@@ -80,8 +81,26 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
-        return res.render(`tutorial/${page}`);
+        } = req.params;
+        
+        // Security fix for Path Traversal (CWE-22)
+        // Validate page parameter using allow-list approach
+        // Only allow alphanumeric characters, hyphens, and underscores
+        const allowedPagePattern = /^[a-zA-Z0-9_-]+$/;
+        
+        if (!page || !allowedPagePattern.test(page)) {
+            return res.status(400).send("Invalid page parameter");
+        }
+        
+        // Use path.basename to ensure no directory traversal
+        const sanitizedPage = path.basename(page);
+        
+        // Additional check to ensure the sanitized path doesn't contain traversal sequences
+        if (sanitizedPage !== page || sanitizedPage.includes("..") || sanitizedPage.includes("/") || sanitizedPage.includes("\\")) {
+            return res.status(400).send("Invalid page parameter");
+        }
+        
+        return res.render(`tutorial/${sanitizedPage}`);
     });
 
     // Research Page
