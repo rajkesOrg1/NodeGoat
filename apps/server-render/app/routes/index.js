@@ -80,7 +80,18 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security fix for CWE-22: Path Traversal
+        // Use allow-list validation to prevent directory traversal attacks
+        // Only allow alphanumeric characters, hyphens, and underscores
+        const pageNamePattern = /^[a-zA-Z0-9_-]+$/;
+        
+        if (!page || !pageNamePattern.test(page)) {
+            // Invalid page name - reject the request
+            return res.status(400).send("Invalid page name");
+        }
+        
         return res.render(`tutorial/${page}`);
     });
 
