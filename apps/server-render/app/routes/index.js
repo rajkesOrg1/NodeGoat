@@ -7,6 +7,7 @@ const MemosHandler = require("./memos");
 const ResearchHandler = require("./research");
 
 const ErrorHandler = require("./error").errorHandler;
+const path = require("path");
 
 const index = (app, db) => {
 
@@ -80,8 +81,21 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
-        return res.render(`tutorial/${page}`);
+        } = req.params;
+        
+        // Security fix for CWE-22: Path Traversal
+        // Validate that page parameter contains only alphanumeric characters and hyphens
+        // This prevents directory traversal attacks using ../ or absolute paths
+        const allowedPagePattern = /^[a-zA-Z0-9-]+$/;
+        
+        if (!allowedPagePattern.test(page)) {
+            return res.status(400).send("Invalid page parameter");
+        }
+        
+        // Additional security: use path.basename to strip any directory components
+        const safePage = path.basename(page);
+        
+        return res.render(`tutorial/${safePage}`);
     });
 
     // Research Page
