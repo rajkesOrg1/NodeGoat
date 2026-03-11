@@ -80,7 +80,18 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security fix for CWE-22: Path Traversal
+        // Validate page parameter using allow list approach
+        // Only allow alphanumeric characters, hyphens, and underscores
+        const pageNameRegex = /^[a-zA-Z0-9_-]+$/;
+        
+        // Check if page parameter is valid and within reasonable length
+        if (!page || !pageNameRegex.test(page) || page.length > 50) {
+            return res.status(400).send("Invalid page parameter");
+        }
+        
         return res.render(`tutorial/${page}`);
     });
 
