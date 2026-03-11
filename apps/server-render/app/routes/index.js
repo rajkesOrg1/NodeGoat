@@ -77,10 +77,22 @@ const index = (app, db) => {
         return res.render("tutorial/a1");
     });
 
+    // Whitelist of allowed tutorial pages to prevent path traversal attacks
+    const allowedTutorialPages = [
+        'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10',
+        'index', 'intro', 'overview'
+    ];
+
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security fix: Validate page parameter against whitelist to prevent path traversal
+        if (!allowedTutorialPages.includes(page)) {
+            return res.status(404).send('Tutorial page not found');
+        }
+        
         return res.render(`tutorial/${page}`);
     });
 
