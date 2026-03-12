@@ -80,7 +80,26 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security Fix: Whitelist allowed tutorial pages to prevent path traversal (CWE-22)
+        // Only allow alphanumeric characters and hyphens, no directory traversal characters
+        const allowedPages = [
+            'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10',
+            'intro', 'setup', 'advanced'
+        ];
+        
+        // Validate that page contains only safe characters (alphanumeric and hyphens)
+        const safePagePattern = /^[a-zA-Z0-9-]+$/;
+        
+        if (!safePagePattern.test(page) || !allowedPages.includes(page)) {
+            // Invalid page request - return 404
+            return res.status(404).render('404', {
+                message: 'Tutorial page not found'
+            });
+        }
+        
+        // Safe to render the validated page
         return res.render(`tutorial/${page}`);
     });
 
