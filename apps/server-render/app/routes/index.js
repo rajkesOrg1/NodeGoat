@@ -80,7 +80,23 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security fix: Validate page parameter to prevent path traversal (CWE-22)
+        // Only allow alphanumeric characters, hyphens, and underscores
+        const pagePattern = /^[a-zA-Z0-9_-]+$/;
+        
+        if (!page || !pagePattern.test(page)) {
+            // Invalid input - reject request
+            return res.status(400).send("Invalid page parameter");
+        }
+        
+        // Additional check: ensure no directory traversal sequences
+        if (page.includes('..') || page.includes('/') || page.includes('\\')) {
+            return res.status(400).send("Invalid page parameter");
+        }
+        
+        // Safe to render the template now
         return res.render(`tutorial/${page}`);
     });
 
