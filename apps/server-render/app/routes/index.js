@@ -80,7 +80,25 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security Fix: Whitelist of allowed tutorial pages to prevent path traversal (CWE-22)
+        const allowedPages = [
+            'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10',
+            'index', 'intro', 'basics', 'advanced'
+        ];
+        
+        // Validate that page contains only alphanumeric characters and hyphens (no path traversal characters)
+        const isValidFormat = /^[a-zA-Z0-9-]+$/.test(page);
+        
+        // Check if the page is in the allowed list and has valid format
+        if (!isValidFormat || !allowedPages.includes(page)) {
+            return res.status(404).render('error', { 
+                message: 'Tutorial page not found',
+                error: { status: 404 }
+            });
+        }
+        
         return res.render(`tutorial/${page}`);
     });
 
