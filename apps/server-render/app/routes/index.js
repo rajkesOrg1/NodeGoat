@@ -80,7 +80,17 @@ const index = (app, db) => {
     app.get("/tutorial/:page", (req, res) => {
         const {
             page
-        } = req.params
+        } = req.params;
+        
+        // Security Fix: Validate page parameter to prevent path traversal attacks (CWE-22)
+        // Only allow alphanumeric characters and hyphens to prevent directory traversal
+        const pageNamePattern = /^[a-zA-Z0-9\-]+$/;
+        
+        if (!pageNamePattern.test(page)) {
+            // Invalid page name - reject the request
+            return res.status(400).send("Invalid page name");
+        }
+        
         return res.render(`tutorial/${page}`);
     });
 
